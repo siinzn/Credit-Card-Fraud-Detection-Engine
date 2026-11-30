@@ -59,7 +59,7 @@ def train_baseline(train, val):
     score = clf.predict_proba(X_val_scaled)[:, 1]
     return evaluate(Y_val, score)
 
-def train_xgboost(train, val, features):
+def train_xgboost(train, val, features, tuning_params={"max_depth" : 6, "learning_rate": 0.2}):
     X_train = train[features]
     Y_train = train['is_fraud']
 
@@ -73,7 +73,16 @@ def train_xgboost(train, val, features):
     best_iteration - tells which tree numbner had the best val data performance
     """
     neg_pos_ratio = (train['is_fraud'] == 0).sum() / (train['is_fraud'] == 1).sum()
-    xgb = XGBClassifier(objective="binary:logistic", early_stopping_rounds = 20, scale_pos_weight=math.sqrt(neg_pos_ratio), eval_metric="aucpr", n_estimators=1000)
+    xgb = XGBClassifier(
+        objective="binary:logistic",
+        early_stopping_rounds = 20,
+        scale_pos_weight=math.sqrt(neg_pos_ratio), 
+        eval_metric="aucpr", 
+        n_estimators=1000, 
+        max_depth = tuning_params["max_depth"],
+        learning_rate=tuning_params["learning_rate"]
+        )
+    
     xgb.fit(X_train, Y_train, eval_set=[(X_val, Y_val)], verbose=False)
     score = xgb.predict_proba(X_val)[:,1] #[:,1] means - : - select every row, 1 - get the first index which is the fraud probability
     metrics = evaluate(Y_val, score)
@@ -81,7 +90,9 @@ def train_xgboost(train, val, features):
     return {
     "score": score,
     "best_iteration": trees,
-    "metrics": metrics
+    "metrics": metrics,
+    "max_depth": tuning_params["max_depth"],
+    "learning_rate": tuning_params["learning_rate"]
 }
 
 if __name__ == "__main__":
@@ -103,8 +114,6 @@ if __name__ == "__main__":
     result_baseline = train_baseline(train=train, val=val)
     #save_results(results=result_baseline, val=val, model_name="Logistic Regression")
     for feature_set_name, features in (
-        ("raw_plus_derived", FEATURES_RAW_PLUS_DERIVED),
-        ("derived_only", FEATURES_DERIVED_ONLY),
         ("derived_plus_velocity", FEATURES_DERIVED_PLUS_VELOCITY),
     ):
         result_xgboost = train_xgboost(train=train, val=val, features=features)
@@ -115,5 +124,7 @@ if __name__ == "__main__":
             extra_results={
                 "Best iteration": result_xgboost["best_iteration"],
                 "Feature set": feature_set_name,
+                "Max_depth": result_xgboost["max_depth"],
+                "Learning_rate": result_xgboost["learning_rate"]
             }
         )

@@ -19,3 +19,17 @@ Model - XGBoost with scale_pos_weight | PR_AUC - 0.904216 | ROC-AUC - 0.998314 |
 Model - XGBoost with scale_pos_weight | PR_AUC - 0.937746 | ROC-AUC - 0.998978 | Legit Accuracy - 0.994151 | Best iteration - 98 | Feature set - derived_plus_velocity
 
 ## XGBoost Model with sqrt of scale_pos_weight and derived_plus_velocity wins since it has the highest PR_AUC.
+
+### Tuning
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.922995 | ROC-AUC - 0.998829 | Legit Accuracy - 0.994151 | Best iteration - 535 | Feature set - derived_plus_velocity | Max_depth - 3 | Learning_rate - 0.1
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.918164 | ROC-AUC - 0.998699 | Legit Accuracy - 0.994151 | Best iteration - 991 | Feature set - derived_plus_velocity | Max_depth - 3 | Learning_rate - 0.05
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.933822 | ROC-AUC - 0.999082 | Legit Accuracy - 0.994151 | Best iteration - 504 | Feature set - derived_plus_velocity | Max_depth - 4 | Learning_rate - 0.1
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.933313 | ROC-AUC - 0.998991 | Legit Accuracy - 0.994151 | Best iteration - 332 | Feature set - derived_plus_velocity | Max_depth - 5 | Learning_rate - 0.1
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.935354 | ROC-AUC - 0.999061 | Legit Accuracy - 0.994151 | Best iteration - 187 | Feature set - derived_plus_velocity | Max_depth - 6 | Learning_rate - 0.1
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.937822 | ROC-AUC - 0.999084 | Legit Accuracy - 0.994151 | Best iteration - 113 | Feature set - derived_plus_velocity | Max_depth - 6 | Learning_rate - 0.2
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.936138 | ROC-AUC - 0.999054 | Legit Accuracy - 0.994151 | Best iteration - 85 | Feature set - derived_plus_velocity | Max_depth - 7 | Learning_rate - 0.2
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.936351 | ROC-AUC - 0.999034 | Legit Accuracy - 0.994151 | Best iteration - 505 | Feature set - derived_plus_velocity | Max_depth - 6 | Learning_rate - 0.05
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.924283 | ROC-AUC - 0.998718 | Legit Accuracy - 0.994151 | Best iteration - 998 | Feature set - derived_plus_velocity | Max_depth - 6 | Learning_rate - 0.01
+Model - XGBoost with scale_pos_weight | PR_AUC - 0.929218 | ROC-AUC - 0.998946 | Legit Accuracy - 0.994151 | Best iteration - 183 | Feature set - derived_plus_velocity | Max_depth - 4 | Learning_rate - 0.2
+
+## Max_depth - 6 and Learning_rate - 0.2 moves forward
