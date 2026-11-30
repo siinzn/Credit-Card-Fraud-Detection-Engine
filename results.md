@@ -33,3 +33,13 @@ Model - XGBoost with scale_pos_weight | PR_AUC - 0.924283 | ROC-AUC - 0.998718 |
 Model - XGBoost with scale_pos_weight | PR_AUC - 0.929218 | ROC-AUC - 0.998946 | Legit Accuracy - 0.994151 | Best iteration - 183 | Feature set - derived_plus_velocity | Max_depth - 4 | Learning_rate - 0.2
 
 ## Max_depth - 6 and Learning_rate - 0.2 moves forward
+
+## On Test Table
+PR-AUC: 0.8978 | ROC-AUC: 0.9976
+BLOCK (0.84): precision 0.8652 | recall 0.8051 | flagged 1996
+REVIEW (0.62): precision 0.7386 | recall 0.8667 | flagged 2517
+Tiers on test: BLOCK 1996 (fraud 1727) | REVIEW 521 (fraud 132) | ALLOW 553202 (fraud 286)
+Total: 555719 transactions, 2145 fraud
+Note: test below val targets (BLOCK precision 90.3% -> 86.5%, recall at REVIEW 90.1% -> 86.7%); expected from selecting thresholds on val plus temporal drift. Not re-tuned.
+
+## test PR-AUC 0.898

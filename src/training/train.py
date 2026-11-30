@@ -7,6 +7,7 @@ from src.training.features import add_features, apply_category_map, build_catego
 from xgboost import XGBClassifier 
 import math
 import pandas as pd
+import numpy as np
 
 # logistic regression model
 
@@ -92,7 +93,8 @@ def train_xgboost(train, val, features, tuning_params={"max_depth" : 6, "learnin
     "best_iteration": trees,
     "metrics": metrics,
     "max_depth": tuning_params["max_depth"],
-    "learning_rate": tuning_params["learning_rate"]
+    "learning_rate": tuning_params["learning_rate"],
+    "model": xgb
 }
 
 if __name__ == "__main__":
@@ -111,20 +113,63 @@ if __name__ == "__main__":
     val = apply_category_map(val, category_mapping)
     test = apply_category_map(test, category_mapping)
 
-    result_baseline = train_baseline(train=train, val=val)
+    #result_baseline = train_baseline(train=train, val=val)
     #save_results(results=result_baseline, val=val, model_name="Logistic Regression")
-    for feature_set_name, features in (
-        ("derived_plus_velocity", FEATURES_DERIVED_PLUS_VELOCITY),
-    ):
-        result_xgboost = train_xgboost(train=train, val=val, features=features)
-        save_results(
-            results=result_xgboost["metrics"],
-            val=val,
-            model_name="XGBoost with scale_pos_weight",
-            extra_results={
-                "Best iteration": result_xgboost["best_iteration"],
-                "Feature set": feature_set_name,
-                "Max_depth": result_xgboost["max_depth"],
-                "Learning_rate": result_xgboost["learning_rate"]
-            }
-        )
+    features = FEATURES_DERIVED_PLUS_VELOCITY
+    result_xgboost = train_xgboost(train=train, val=val, features=features)
+    model = result_xgboost["model"]
+    val_score = result_xgboost["score"]
+    y_val = val["is_fraud"]
+    """
+    save_results(
+        results=result_xgboost["metrics"],
+        val=val,
+        model_name="XGBoost with scale_pos_weight",
+        extra_results={
+            "Best iteration": result_xgboost["best_iteration"],
+            "Feature set": "derived_plus_velocity",
+            "Max_depth": result_xgboost["max_depth"],
+            "Learning_rate": result_xgboost["learning_rate"]
+        }
+    )
+    """
+    rows = []
+    thresholds = np.round(np.arange(0.05, 0.96, 0.01), 2)
+    for t in thresholds:
+        eval_result = evaluate(y_true=y_val, y_score=val_score,threshold=t)
+        rows.append((t, eval_result['precision'], eval_result['recall'], eval_result['flagged']))
+        print(f"{t:.2f}  precision={eval_result['precision']:.4f}  recall={eval_result['recall']:.4f}  flagged={eval_result['flagged']}")
+
+    block_t = None
+    for t, precision, recall, flagged in rows:
+        if precision >= 0.90:
+            block_t = t
+            break 
+
+    review_t = None
+    for t, precision, recall, flagged in rows:
+        if recall >= 0.90:
+            review_t = t 
+
+    print("BLOCK: ",block_t, "REVIEW: ", review_t)
+    assert block_t is not None and review_t is not None, "a rule found no threshold"
+    assert review_t < block_t, f"review {review_t} not below block {block_t}"
+
+    #now on test 
+    X_test = test[features]
+    y_test = test["is_fraud"]
+    test_score = model.predict_proba(X_test)[:, 1]
+    block_result = evaluate(y_test, test_score, threshold=block_t)
+    review_result = evaluate(y_test, test_score, threshold=review_t)
+    print("TEST with BLOCK", block_t, block_result)
+    print("TEST with REVIEW", review_t, review_result)
+
+    block_mask = test_score >= block_t #fraud if test score is >= block_t 
+    review_mask = (test_score >= review_t) & (test_score < block_t) #review if test_score is >= review_t and test_score < block_t
+    allow_mask = test_score < review_t #allow if test_score is < review_t
+
+    for name, mask in [("BLOCK", block_mask),("REVIEW", review_mask), ("ALLOW", allow_mask)]:
+        n = mask.sum()
+        frauds = y_test.values[mask].sum()
+        print(f"{name}: {n} transactions, {frauds} fraud")
+    print("total:", len(test), "frauds:", y_test.sum())
