@@ -76,11 +76,11 @@ def amt_ratio(df):
 
 def txn_count(df, hours):
     #rolling returns the counts in card-by-card order with timestamp labels, so you rebuild the real row numbers in that same order and pair them with the counts.
-    df["trans_date_trans_time"] = pd.to_datetime(df["trans_date_trans_time"])
+    df["event_time"] = pd.to_datetime(df["unix_time"], unit="s")
     # rolling creates a sliding window per card, closed=left excludes current row, window is [t - hours, t)
     rolling_counts = (
         df.groupby("cc_num")
-          .rolling(f"{hours}h", on="trans_date_trans_time", closed="left")["amt"]
+          .rolling(f"{hours}h", on="event_time", closed="left")["amt"]
           .count()
     )
     row_order = df.sort_values("cc_num", kind="stable").index

@@ -3,9 +3,10 @@ from src.training.dataset import temporal_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from src.training.evaluate import evaluate
-from src.training.features import add_features, apply_category_map, build_category_map
+from src.training.features import add_features, apply_category_map, build_category_map, add_velocity_features
 from xgboost import XGBClassifier 
 import math
+import pandas as pd
 
 # logistic regression model
 
@@ -20,6 +21,10 @@ FEATURES_RAW_PLUS_DERIVED = [
 
 FEATURES_DERIVED_ONLY = [
     'category_code', 'amt_log', 'hour_sin', 'hour_cos', 'dist_km', 'age'
+]
+
+FEATURES_DERIVED_PLUS_VELOCITY = FEATURES_DERIVED_ONLY + [
+    'secs_since_last', 'amt_ratio', 'txn_count_1h', 'txn_count_24h'
 ]
 
 def save_results(results, val, model_name, extra_results=None):
@@ -87,6 +92,8 @@ if __name__ == "__main__":
     combined_dataset = load_dataset(filepath=combined_dataset_path)
 
     combined_dataset = add_features(combined_dataset)
+
+    combined_dataset = add_velocity_features(df=combined_dataset)
     train, val, test = temporal_split(test_df=test_df, combined_df=combined_dataset)
     category_mapping = build_category_map(train)
     train = apply_category_map(train, category_mapping)
@@ -98,6 +105,7 @@ if __name__ == "__main__":
     for feature_set_name, features in (
         ("raw_plus_derived", FEATURES_RAW_PLUS_DERIVED),
         ("derived_only", FEATURES_DERIVED_ONLY),
+        ("derived_plus_velocity", FEATURES_DERIVED_PLUS_VELOCITY),
     ):
         result_xgboost = train_xgboost(train=train, val=val, features=features)
         save_results(

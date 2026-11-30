@@ -143,7 +143,6 @@ def test_amt_ratio():
     }
     df = pd.DataFrame(data)
     result = amt_ratio(df)
-    print(result)
     assert result["amt_ratio"].tolist() == pytest.approx([
         1, 1, 1, 1,
         2, 0.5, 3, 1,
