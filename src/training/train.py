@@ -1,33 +1,14 @@
-from utils import root_dir, load_dataset
-from src.training.dataset import temporal_split
+from utils import root_dir
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from src.training.evaluate import evaluate
-from src.training.features import add_features, apply_category_map, build_category_map, add_velocity_features
 from xgboost import XGBClassifier 
 import math
-import pandas as pd
 import numpy as np
+from src.training.prepare import prepare_data
+from src.training.constants import RAW_FEATURES, FEATURES_DERIVED_PLUS_VELOCITY, MAX_DEPTH, LEARNING_RATE
 
 # logistic regression model
-
-RAW_FEATURES = [
-    'amt', 'city_pop', 'lat', 'long', 'merch_lat', 'merch_long'
-]
-
-FEATURES_RAW_PLUS_DERIVED = [
-    'amt', 'city_pop', 'lat', 'long', 'merch_lat', 'merch_long',
-    'category_code', 'amt_log', 'hour_sin', 'hour_cos', 'dist_km', 'age'
-]
-
-FEATURES_DERIVED_ONLY = [
-    'category_code', 'amt_log', 'hour_sin', 'hour_cos', 'dist_km', 'age'
-]
-
-FEATURES_DERIVED_PLUS_VELOCITY = FEATURES_DERIVED_ONLY + [
-    'secs_since_last', 'amt_ratio', 'txn_count_1h', 'txn_count_24h'
-]
-
 def save_results(results, val, model_name, extra_results=None):
     result_file = root_dir / "results.md"
     with result_file.open("a", encoding="utf-8") as file:
@@ -60,7 +41,7 @@ def train_baseline(train, val):
     score = clf.predict_proba(X_val_scaled)[:, 1]
     return evaluate(Y_val, score)
 
-def train_xgboost(train, val, features, tuning_params={"max_depth" : 6, "learning_rate": 0.2}):
+def train_xgboost(train, val, features, tuning_params={"max_depth" : MAX_DEPTH, "learning_rate": LEARNING_RATE}):
     X_train = train[features]
     Y_train = train['is_fraud']
 
@@ -98,23 +79,8 @@ def train_xgboost(train, val, features, tuning_params={"max_depth" : 6, "learnin
 }
 
 if __name__ == "__main__":
-    test_file_path = root_dir / "data" / "raw" / "fraudTest.csv"
-    combined_dataset_path = root_dir / "data" / "raw" / "fraud_combined.csv"
-
-    test_df = load_dataset(filepath=test_file_path)
-    combined_dataset = load_dataset(filepath=combined_dataset_path)
-
-    combined_dataset = add_features(combined_dataset)
-
-    combined_dataset = add_velocity_features(df=combined_dataset)
-    train, val, test = temporal_split(test_df=test_df, combined_df=combined_dataset)
-    category_mapping = build_category_map(train)
-    train = apply_category_map(train, category_mapping)
-    val = apply_category_map(val, category_mapping)
-    test = apply_category_map(test, category_mapping)
-
-    #result_baseline = train_baseline(train=train, val=val)
-    #save_results(results=result_baseline, val=val, model_name="Logistic Regression")
+    
+    train, val, test, category_mapping = prepare_data()
     features = FEATURES_DERIVED_PLUS_VELOCITY
     result_xgboost = train_xgboost(train=train, val=val, features=features)
     model = result_xgboost["model"]

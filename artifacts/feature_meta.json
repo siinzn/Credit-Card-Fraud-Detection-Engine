@@ -1,0 +1,48 @@
+{
+  "model_version": "v1",
+  "best_iteration": 113,
+  "num_trees": 114,
+  "features": [
+    "category_code",
+    "amt_log",
+    "hour_sin",
+    "hour_cos",
+    "dist_km",
+    "age",
+    "secs_since_last",
+    "amt_ratio",
+    "txn_count_1h",
+    "txn_count_24h"
+  ],
+  "category_map": {
+    "entertainment": 0,
+    "food_dining": 1,
+    "gas_transport": 2,
+    "grocery_net": 3,
+    "grocery_pos": 4,
+    "health_fitness": 5,
+    "home": 6,
+    "kids_pets": 7,
+    "misc_net": 8,
+    "misc_pos": 9,
+    "personal_care": 10,
+    "shopping_net": 11,
+    "shopping_pos": 12,
+    "travel": 13
+  },
+  "block_cutoff": 0.84,
+  "review_cutoff": 0.62,
+  "rules": [
+    "velocity windows are measured on unix_time as [t - window, t)",
+    "no history gives secs_since_last = -1 and amt_ratio = 1.0",
+    "an earlier mean of 0 gives amt_ratio = 1.0",
+    "age = days / 365.25, from trans_date_trans_time minus dob",
+    "hour comes from trans_date_trans_time",
+    "distance uses the haversine formula with radius 6371 km",
+    "unseen category gets -1",
+    "windows use unix_time while hour and age use trans_date_trans_time, which is on the shifted 2019 calendar"
+  ],
+  "note": "scores are not probabilities, due to scale_pos_weight",
+  "txn_count_1h": 3600,
+  "txn_count_24h": 86400
+}
